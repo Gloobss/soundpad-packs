@@ -1,0 +1,46 @@
+name: Inicio de semana para descargas de audio
+on:
+  schedule:
+    - cron: '7 0 * * 1'
+    - cron: '41 3 * * 1,2'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: conteo-semanal
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Guardar solo los contadores públicos de los ZIP de audio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const base = 'https://api.github.com/repos/Gloobss/soundpad-packs/'
+          async function api(path, options={}) {
+            const r=await fetch(base+path,{...options,redirect:'error',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,'Content-Type':'application/json','User-Agent':'GG-Soundpacks-Weekly'}})
+            if(!r.ok)throw Error('GitHub '+r.status)
+            return r.json()
+          }
+          const old=await api('contents/weekly.json?ref=main')
+          const start=new Date()
+          start.setUTCHours(0,0,0,0)
+          start.setUTCDate(start.getUTCDate()-(start.getUTCDay()+6)%7)
+          const last=JSON.parse(Buffer.from(old.content,'base64'))
+          if(Date.parse(last.since)>=start.getTime())process.exit(0)
+          const rel=await api('releases/tags/v1')
+          const totals={}
+          for(let i=1;i<=6;i++){
+            const assets=await api('releases/'+rel.id+'/assets?per_page=100&page='+i)
+            for(const a of assets){
+              const m=/^Soundpad-([0-9]{2,10})\.zip$/.exec(a.name)
+              if(m&&Number.isSafeInteger(a.download_count))totals[Number(m[1])]=a.download_count
+            }
+            if(assets.length<100)break
+          }
+          if(!Object.keys(totals).length)throw Error('Faltan los ZIP de audio')
+          const data=JSON.stringify({since:new Date().toISOString(),totals},null,2)+'\n'
+          await api('contents/weekly.json',{method:'PUT',body:JSON.stringify({message:'Guardar recuento inicial de descargas de audio',sha:old.sha,branch:'main',content:Buffer.from(data).toString('base64')})})
+          JS
