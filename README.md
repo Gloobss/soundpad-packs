@@ -1,6 +1,6 @@
 # GG Soundpacks · Biblioteca de audio
 
-> **La descarga de Windows está suspendida.** No abras GG Soundpacks 1.4.0 ni lo restaures de la cuarentena. Consulta el [aviso de seguridad](https://ggsoundpacks.com/#verificar).
+[GG Soundpacks para Windows](https://ggsoundpacks.com/) · [Seguridad y verificación de la descarga](https://ggsoundpacks.com/#verificar)
 
 [Escucha los packs de PvP y roleplay en el navegador](https://ggsoundpacks.com/soundpacks-fivem.html). Puedes comparar las muestras sin instalar nada.
 
